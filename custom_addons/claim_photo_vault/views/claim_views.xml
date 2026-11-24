@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_insurance_claim_tree" model="ir.ui.view">
+        <field name="name">insurance.claim.tree</field>
+        <field name="model">insurance.claim</field>
+        <field name="arch" type="xml">
+            <tree string="Sinistres" decoration-info="state == 'draft'" decoration-warning="state == 'in_progress'" decoration-success="state == 'expert_report_received'">
+                <field name="name"/>
+                <field name="accident_date"/>
+                <field name="vehicle_id"/>
+                <field name="partner_id"/>
+                <field name="driver_name"/>
+                <field name="photo_count"/>
+                <field name="state"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_insurance_claim_form" model="ir.ui.view">
+        <field name="name">insurance.claim.form</field>
+        <field name="model">insurance.claim</field>
+        <field name="arch" type="xml">
+            <form string="Sinistre Automobile">
+                <header>
+                    <button name="action_set_in_progress" string="Passer en cours" type="object" class="btn-primary" states="draft"/>
+                    <button name="action_set_expert_received" string="Rapport d'expertise reçu" type="object" class="btn-primary" states="in_progress"/>
+                    <button name="action_close" string="Clôturer" type="object" class="btn-success" states="expert_report_received"/>
+                    <button name="action_open_import_wizard" string="Importer des photos" type="object" class="btn-secondary" states="draft,in_progress,expert_report_received"/>
+                    <button name="action_export_zip" string="Exporter ZIP" type="object" class="btn-secondary" attrs="{'invisible': [('photo_count', '=', 0)]}"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,in_progress,expert_report_received,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_photos" type="object" class="oe_stat_button" icon="fa-camera">
+                            <field name="photo_count" widget="statinfo" string="Photos"/>
+                        </button>
+                    </div>
+                    <div class="alert alert-warning" role="alert" attrs="{'invisible': [('missing_mandatory_info', '=', False)]}">
+                        <strong>Attention :</strong>
+                        <field name="missing_mandatory_info" nolabel="1" readonly="1"/>
+                    </div>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="vehicle_id"/>
+                            <field name="partner_id"/>
+                        </group>
+                        <group>
+                            <field name="accident_date"/>
+                            <field name="driver_name"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Galerie Photos">
+                            <field name="photo_ids" mode="kanban,tree,form" context="{'default_claim_id': active_id}"/>
+                        </page>
+                        <page string="Synthèse par catégorie">
+                            <field name="summary_ids" readonly="1">
+                                <tree>
+                                    <field name="category_name"/>
+                                    <field name="is_mandatory"/>
+                                    <field name="photo_count"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Observations">
+                            <field name="notes" placeholder="Circonstances de l'accident, remarques..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids" widget="mail_followers"/>
+                    <field name="activity_ids" widget="mail_activity"/>
+                    <field name="message_ids" widget="mail_thread"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_insurance_claim_search" model="ir.ui.view">
+        <field name="name">insurance.claim.search</field>
+        <field name="model">insurance.claim</field>
+        <field name="arch" type="xml">
+            <search string="Rechercher un sinistre">
+                <field name="name"/>
+                <field name="vehicle_id"/>
+                <field name="partner_id"/>
+                <field name="driver_name"/>
+                <filter string="Brouillon" name="draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="En cours" name="in_progress" domain="[('state', '=', 'in_progress')]"/>
+                <filter string="Expertise reçue" name="expert_received" domain="[('state', '=', 'expert_report_received')]"/>
+                <group expand="0" string="Regrouper par">
+                    <filter string="État" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Véhicule" name="group_vehicle" context="{'group_by': 'vehicle_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_insurance_claim" model="ir.actions.act_window">
+        <field name="name">Sinistres</field>
+        <field name="res_model">insurance.claim</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_insurance_claim_search"/>
+    </record>
+</odoo>

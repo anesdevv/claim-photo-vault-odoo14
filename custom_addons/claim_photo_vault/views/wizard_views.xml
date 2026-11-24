@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_photo_import_wizard_form" model="ir.ui.view">
+        <field name="name">claim.photo.import.wizard.form</field>
+        <field name="model">claim.photo.import.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Importer des photos">
+                <group>
+                    <field name="claim_id" options="{'no_create': True}"/>
+                    <field name="category_id" options="{'no_create': True}"/>
+                    <field name="tag_ids" widget="many2many_tags" options="{'color_field': 'color'}"/>
+                </group>
+                <group string="Sélection multi-fichiers (max 15 Mo / image)">
+                    <field name="attachment_ids" widget="many2many_binary" nolabel="1"/>
+                </group>
+                <footer>
+                    <button name="action_import_photos" string="Importer les photos" type="object" class="btn-primary"/>
+                    <button string="Annuler" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_photo_import_wizard" model="ir.actions.act_window">
+        <field name="name">Importer des photos</field>
+        <field name="res_model">claim.photo.import.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="view_integrity_check_wizard_form" model="ir.ui.view">
+        <field name="name">claim.photo.integrity.wizard.form</field>
+        <field name="model">claim.photo.integrity.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Contrôle d'intégrité &amp; Export ZIP">
+                <group>
+                    <field name="claim_id" options="{'no_create': True}"/>
+                </group>
+                <group string="Résultats du contrôle" attrs="{'invisible': [('report_text', '=', False)]}">
+                    <field name="total_checked"/>
+                    <field name="missing_count"/>
+                    <field name="report_text" nolabel="1"/>
+                </group>
+                <footer>
+                    <button name="action_check_integrity" string="Vérifier l'intégrité disque" type="object" class="btn-primary"/>
+                    <button name="action_export_zip" string="Exporter ZIP par catégorie" type="object" class="btn-secondary" attrs="{'invisible': [('claim_id', '=', False)]}"/>
+                    <button string="Fermer" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_integrity_check_wizard" model="ir.actions.act_window">
+        <field name="name">Intégrité disque &amp; Export ZIP</field>
+        <field name="res_model">claim.photo.integrity.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

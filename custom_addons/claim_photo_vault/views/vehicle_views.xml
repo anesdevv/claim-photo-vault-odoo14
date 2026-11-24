@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_insurance_vehicle_tree" model="ir.ui.view">
+        <field name="name">insurance.vehicle.tree</field>
+        <field name="model">insurance.vehicle</field>
+        <field name="arch" type="xml">
+            <tree string="Véhicules">
+                <field name="matricule"/>
+                <field name="brand"/>
+                <field name="model"/>
+                <field name="year"/>
+                <field name="chassis_no"/>
+                <field name="partner_id"/>
+                <field name="claim_count"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_insurance_vehicle_form" model="ir.ui.view">
+        <field name="name">insurance.vehicle.form</field>
+        <field name="model">insurance.vehicle</field>
+        <field name="arch" type="xml">
+            <form string="Véhicule">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_claims" type="object" class="oe_stat_button" icon="fa-car">
+                            <field name="claim_count" widget="statinfo" string="Sinistres"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="matricule" placeholder="ex. 14523-116-13"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="brand"/>
+                            <field name="model"/>
+                            <field name="year"/>
+                        </group>
+                        <group>
+                            <field name="chassis_no"/>
+                            <field name="partner_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Sinistres associés">
+                            <field name="claim_ids" readonly="1">
+                                <tree>
+                                    <field name="name"/>
+                                    <field name="accident_date"/>
+                                    <field name="driver_name"/>
+                                    <field name="state"/>
+                                    <field name="photo_count"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_insurance_vehicle_search" model="ir.ui.view">
+        <field name="name">insurance.vehicle.search</field>
+        <field name="model">insurance.vehicle</field>
+        <field name="arch" type="xml">
+            <search string="Rechercher un véhicule">
+                <field name="fuzzy_query" string="Recherche floue (Matricule / Assuré)"/>
+                <field name="matricule"/>
+                <field name="chassis_no"/>
+                <field name="partner_id"/>
+                <field name="brand"/>
+                <group expand="0" string="Regrouper par">
+                    <filter string="Marque" name="group_brand" context="{'group_by': 'brand'}"/>
+                    <filter string="Propriétaire" name="group_partner" context="{'group_by': 'partner_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_insurance_vehicle" model="ir.actions.act_window">
+        <field name="name">Véhicules</field>
+        <field name="res_model">insurance.vehicle</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_insurance_vehicle_search"/>
+    </record>
+</odoo>

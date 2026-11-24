@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.log
+odoo.conf
+sessions/
+*.exe
+.DS_Store
+Thumbs.db

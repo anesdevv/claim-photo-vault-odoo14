@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_claim_photo_kanban" model="ir.ui.view">
+        <field name="name">claim.photo.kanban</field>
+        <field name="model">claim.photo</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="category_id" class="o_kanban_small_column">
+                <field name="id"/>
+                <field name="name"/>
+                <field name="claim_id"/>
+                <field name="category_id"/>
+                <field name="thumbnail_url"/>
+                <field name="image_url"/>
+                <field name="active"/>
+                <field name="tag_ids"/>
+                <field name="vehicle_matricule"/>
+                <field name="file_size_bytes"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click o_kanban_record">
+                            <div class="o_dropdown_kanban dropdown">
+                                <a class="dropdown-toggle o-no-caret btn" role="button" data-toggle="dropdown" href="#" aria-label="Menu" title="Actions">
+                                    <span class="fa fa-ellipsis-v"/>
+                                </a>
+                                <div class="dropdown-menu" role="menu">
+                                    <a t-if="record.active.raw_value" type="object" name="action_archive" role="menuitem" class="dropdown-item">Archiver</a>
+                                    <a t-if="!record.active.raw_value" type="object" name="action_unarchive" role="menuitem" class="dropdown-item">Restaurer</a>
+                                    <a t-att-href="record.image_url.raw_value" target="_blank" role="menuitem" class="dropdown-item">Voir en pleine taille</a>
+                                </div>
+                            </div>
+                            <div class="oe_kanban_content">
+                                <div class="mb-2 text-center">
+                                    <img t-att-src="record.thumbnail_url.raw_value" alt="Photo sinistre" style="width: 100%; max-height: 170px; object-fit: cover; border-radius: 4px;"/>
+                                </div>
+                                <div class="o_kanban_record_title">
+                                    <strong><field name="name"/></strong>
+                                </div>
+                                <div class="text-muted small">
+                                    <span><field name="claim_id"/></span>
+                                    <span> · </span>
+                                    <span><field name="vehicle_matricule"/></span>
+                                </div>
+                                <div class="mt-1">
+                                    <field name="tag_ids" widget="many2many_tags" options="{'color_field': 'color'}"/>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_claim_photo_tree" model="ir.ui.view">
+        <field name="name">claim.photo.tree</field>
+        <field name="model">claim.photo</field>
+        <field name="arch" type="xml">
+            <tree string="Photos de sinistres">
+                <field name="name"/>
+                <field name="claim_id"/>
+                <field name="vehicle_matricule"/>
+                <field name="partner_name"/>
+                <field name="category_id"/>
+                <field name="tag_ids" widget="many2many_tags" options="{'color_field': 'color'}"/>
+                <field name="file_size_bytes"/>
+                <field name="checksum"/>
+                <field name="active"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_claim_photo_form" model="ir.ui.view">
+        <field name="name">claim.photo.form</field>
+        <field name="model">claim.photo</field>
+        <field name="arch" type="xml">
+            <form string="Détail Photo">
+                <header>
+                    <button name="action_archive" string="Archiver" type="object" attrs="{'invisible': [('active', '=', False)]}"/>
+                    <button name="action_unarchive" string="Restaurer" type="object" class="btn-primary" attrs="{'invisible': [('active', '=', True)]}"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Archivée" bg_color="bg-danger" attrs="{'invisible': [('active', '=', True)]}"/>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="claim_id"/>
+                            <field name="category_id"/>
+                            <field name="tag_ids" widget="many2many_tags" options="{'color_field': 'color'}"/>
+                            <field name="active"/>
+                        </group>
+                        <group>
+                            <field name="vehicle_matricule"/>
+                            <field name="partner_name"/>
+                            <field name="mime_type" readonly="1"/>
+                            <field name="file_size_bytes" readonly="1"/>
+                            <field name="checksum" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Stockage local &amp; URLs">
+                        <field name="relative_path" readonly="1"/>
+                        <field name="thumbnail_path" readonly="1"/>
+                        <field name="thumbnail_url" widget="url" readonly="1"/>
+                        <field name="image_url" widget="url" readonly="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_claim_photo_search" model="ir.ui.view">
+        <field name="name">claim.photo.search</field>
+        <field name="model">claim.photo</field>
+        <field name="arch" type="xml">
+            <search string="Rechercher des photos">
+                <field name="fuzzy_query" string="Recherche floue (Matricule / Assuré)"/>
+                <field name="name"/>
+                <field name="claim_id"/>
+                <field name="vehicle_matricule"/>
+                <field name="partner_name"/>
+                <field name="category_id"/>
+                <field name="tag_ids"/>
+                <separator/>
+                <filter string="Archivées" name="archived" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Regrouper par">
+                    <filter string="Catégorie" name="group_category" context="{'group_by': 'category_id'}"/>
+                    <filter string="Sinistre" name="group_claim" context="{'group_by': 'claim_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_claim_photo" model="ir.actions.act_window">
+        <field name="name">Galerie Photos</field>
+        <field name="res_model">claim.photo</field>
+        <field name="view_mode">kanban,tree,form</field>
+        <field name="search_view_id" ref="view_claim_photo_search"/>
+    </record>
+</odoo>

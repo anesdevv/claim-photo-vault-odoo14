@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_claim_photo_vault" model="ir.module.category">
+        <field name="name">Coffre Photos Sinistres</field>
+        <field name="description">Gestion des droits d'accès pour le coffre photos sinistres</field>
+        <field name="sequence">50</field>
+    </record>
+
+    <record id="group_claim_vault_expert" model="res.groups">
+        <field name="name">Expert</field>
+        <field name="category_id" ref="module_category_claim_photo_vault"/>
+        <field name="comment">Consultation en lecture seule des sinistres, véhicules et photos.</field>
+    </record>
+
+    <record id="group_claim_vault_employee" model="res.groups">
+        <field name="name">Employé</field>
+        <field name="category_id" ref="module_category_claim_photo_vault"/>
+        <field name="implied_ids" eval="[(4, ref('group_claim_vault_expert'))]"/>
+        <field name="comment">Création des sinistres et importation des photos.</field>
+    </record>
+
+    <record id="group_claim_vault_manager" model="res.groups">
+        <field name="name">Responsable</field>
+        <field name="category_id" ref="module_category_claim_photo_vault"/>
+        <field name="implied_ids" eval="[(4, ref('group_claim_vault_employee'))]"/>
+        <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+        <field name="comment">Archivage logique, gestion des catégories et consultation du journal d'audit.</field>
+    </record>
+</odoo>

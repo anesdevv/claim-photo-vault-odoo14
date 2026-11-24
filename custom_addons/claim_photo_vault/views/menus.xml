@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_claim_vault_root"
+              name="Coffre Photos Sinistres"
+              sequence="10"/>
+
+    <menuitem id="menu_claim_vault_claims"
+              name="Sinistres"
+              parent="menu_claim_vault_root"
+              action="action_insurance_claim"
+              sequence="10"/>
+
+    <menuitem id="menu_claim_vault_vehicles"
+              name="Véhicules"
+              parent="menu_claim_vault_root"
+              action="action_insurance_vehicle"
+              sequence="20"/>
+
+    <menuitem id="menu_claim_vault_photos"
+              name="Galerie Photos"
+              parent="menu_claim_vault_root"
+              action="action_claim_photo"
+              sequence="30"/>
+
+    <menuitem id="menu_claim_vault_tools"
+              name="Outils"
+              parent="menu_claim_vault_root"
+              sequence="40"/>
+
+    <menuitem id="menu_claim_vault_import"
+              name="Importer des photos"
+              parent="menu_claim_vault_tools"
+              action="action_photo_import_wizard"
+              groups="claim_photo_vault.group_claim_vault_employee"
+              sequence="10"/>
+
+    <menuitem id="menu_claim_vault_integrity"
+              name="Intégrité disque &amp; Export ZIP"
+              parent="menu_claim_vault_tools"
+              action="action_integrity_check_wizard"
+              sequence="20"/>
+
+    <menuitem id="menu_claim_vault_config"
+              name="Configuration"
+              parent="menu_claim_vault_root"
+              groups="claim_photo_vault.group_claim_vault_manager"
+              sequence="50"/>
+
+    <menuitem id="menu_claim_vault_categories"
+              name="Catégories"
+              parent="menu_claim_vault_config"
+              action="action_claim_photo_category"
+              sequence="10"/>
+
+    <menuitem id="menu_claim_vault_tags"
+              name="Tags"
+              parent="menu_claim_vault_config"
+              action="action_claim_photo_tag"
+              sequence="20"/>
+
+    <menuitem id="menu_claim_vault_audit"
+              name="Journal d'audit"
+              parent="menu_claim_vault_config"
+              action="action_claim_photo_audit"
+              sequence="30"/>
+</odoo>

@@ -1,7 +1,20 @@
 import datetime
 import io
+import os
 
 from PIL import Image, ImageDraw, ImageFont
+from odoo.modules.module import get_module_resource
+
+DEMO_IMAGES_DIR = get_module_resource('claim_photo_vault', 'data', 'demo_images') or ''
+
+
+def load_demo_image_bytes(fname, title, subtitle, category_label, color_rgb):
+    """Load realistic demo image from data/demo_images, falling back to Pillow card if missing."""
+    img_path = os.path.join(DEMO_IMAGES_DIR, fname)
+    if os.path.isfile(img_path):
+        with open(img_path, 'rb') as f:
+            return f.read()
+    return make_inspection_jpeg(title, subtitle, category_label, color_rgb)
 
 
 def make_inspection_jpeg(title, subtitle, category_label, color_rgb):
@@ -146,7 +159,8 @@ def run_seed(env):
         for cat_code, fname, color, tag_names in spec['photos']:
             cat = cats[cat_code]
             tag_ids = [tags[tn].id for tn in tag_names if tn in tags]
-            raw_bytes = make_inspection_jpeg(
+            raw_bytes = load_demo_image_bytes(
+                fname,
                 claim.name,
                 f'{veh.matricule} | {veh.brand} {veh.model} | {veh.partner_id.name}',
                 cat.name,

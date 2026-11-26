@@ -4,6 +4,22 @@ A **100% local-first** Odoo 14 Community module for managing motor insurance cla
 
 ---
 
+## Quick Install with an AI Coding Assistant
+
+Anyone who clones this repository can have an AI coding agent (**Antigravity, Claude Code, Cursor, Codex, Gemini CLI, etc.**) install, seed, verify, and start the entire stack automatically:
+
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/anesdevv/claim-photo-vault-odoo14.git
+   ```
+2. Open the cloned folder in your AI coding tool (on Windows, open **as Administrator** if PostgreSQL 14 or Odoo 14 is not installed yet).
+3. Send this prompt:
+   > **Read `AGENTS.md` and `INSTALL_WITH_AI.md`, then install, seed, verify, and start this project on my machine.**
+
+Both [`AGENTS.md`](AGENTS.md) and [`INSTALL_WITH_AI.md`](INSTALL_WITH_AI.md) contain the complete step-by-step automation playbook and cross-platform/Windows safeguards.
+
+---
+
 ## Key Features
 
 - **3NF Relational Schema (`models/`):**
@@ -46,6 +62,8 @@ A **100% local-first** Odoo 14 Community module for managing motor insurance cla
 │       └── scripts/
 │           ├── seed_demo.py
 │           └── benchmark_100k.sql
+├── AGENTS.md
+├── INSTALL_WITH_AI.md
 ├── odoo.conf.example
 ├── PRD.md
 ├── BENCHMARK_RESULTS.txt

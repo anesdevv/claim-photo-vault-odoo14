@@ -6,17 +6,18 @@ A **100% local-first** Odoo 14 Community module for managing motor insurance cla
 
 ## Quick Install with an AI Coding Assistant
 
-Anyone who clones this repository can have an AI coding agent (**Antigravity, Claude Code, Cursor, Codex, Gemini CLI, etc.**) install, seed, verify, and start the entire stack automatically:
+Clone this repository into **any folder on any drive** (`C:\`, `D:\`, `E:\`, Linux, macOS) and let an AI coding agent (**Antigravity, Claude Code, Cursor, Codex, Gemini CLI, etc.**) install, seed, verify, and start everything automatically:
 
 1. Clone the repository:
    ```bash
    git clone https://github.com/anesdevv/claim-photo-vault-odoo14.git
+   cd claim-photo-vault-odoo14
    ```
-2. Open the cloned folder in your AI coding tool (on Windows, open **as Administrator** if PostgreSQL 14 or Odoo 14 is not installed yet).
-3. Send this prompt:
-   > **Read `AGENTS.md` and `INSTALL_WITH_AI.md`, then install, seed, verify, and start this project on my machine.**
+2. Open the cloned folder in your AI coding tool *(on Windows, open it **as Administrator** if PostgreSQL 14 or Odoo 14 is not installed yet)*.
+3. Type:
+   > **Install this project**
 
-Both [`AGENTS.md`](AGENTS.md) and [`INSTALL_WITH_AI.md`](INSTALL_WITH_AI.md) contain the complete step-by-step automation playbook and cross-platform/Windows safeguards.
+[`AGENTS.md`](AGENTS.md), [`CLAUDE.md`](CLAUDE.md), and [`INSTALL_WITH_AI.md`](INSTALL_WITH_AI.md) are automatically picked up by AI agents to detect your OS/drive, set up PostgreSQL 14 + Odoo 14 + Pillow, create local storage inside `<REPO_ROOT>/storage`, initialize `claim_dev`, seed the demo data, verify all checks, and launch the server.
 
 ---
 
@@ -63,6 +64,7 @@ Both [`AGENTS.md`](AGENTS.md) and [`INSTALL_WITH_AI.md`](INSTALL_WITH_AI.md) con
 │           ├── seed_demo.py
 │           └── benchmark_100k.sql
 ├── AGENTS.md
+├── CLAUDE.md
 ├── INSTALL_WITH_AI.md
 ├── odoo.conf.example
 ├── PRD.md
@@ -80,20 +82,22 @@ Both [`AGENTS.md`](AGENTS.md) and [`INSTALL_WITH_AI.md`](INSTALL_WITH_AI.md) con
 
 ---
 
-## Installation & Setup Guide (Windows Native)
+## Manual Installation & Setup Guide
 
-### 1. Clone the Repository & Create Storage Folders
+### 1. Clone the Repository & Create Local Folders (Any Drive / Any OS)
 
 ```powershell
-git clone https://github.com/anesdevv/claim-photo-vault-odoo14.git D:\ClaimPhotoVault_PFE
-New-Item -ItemType Directory -Force -Path "D:\ClaimVault_Storage", "D:\Odoo14\sessions"
+git clone https://github.com/anesdevv/claim-photo-vault-odoo14.git
+cd claim-photo-vault-odoo14
+$REPO_ROOT = (Get-Location).Path
+New-Item -ItemType Directory -Force -Path "$REPO_ROOT\storage", "$REPO_ROOT\sessions"
 ```
 
-> **Linux/macOS users:** Adjust paths in `odoo.conf` and update the system parameter `claim_vault.storage_root` (in `custom_addons/claim_photo_vault/data/default_data.xml` or via *Settings → Technical → Parameters → System Parameters* after install) to a local folder such as `/var/lib/claim_vault_storage`.
+> By default, `post_init_hook` automatically creates `<REPO_ROOT>/storage` and configures `claim_vault.storage_root` to it (unless `D:\ClaimVault_Storage` already exists). You can change it anytime under *Settings → Technical → Parameters → System Parameters*.
 
 ### 2. Install PostgreSQL & Create the `odoo` Role
 
-If PostgreSQL 14 is not installed yet:
+If PostgreSQL 14 is not installed yet (Windows PowerShell as Administrator):
 ```powershell
 winget install --id PostgreSQL.PostgreSQL.14 -e --accept-package-agreements --accept-source-agreements
 ```
@@ -106,7 +110,7 @@ CREATE USER odoo WITH SUPERUSER CREATEDB PASSWORD 'odoo';
 
 ### 3. Install Odoo 14 & Verify Pillow
 
-Download and install the Windows Odoo 14 nightly build (`https://nightly.odoo.com/14.0/nightly/exe/`) if not already installed, then verify `PIL` imports cleanly in Odoo's bundled Python:
+Download and install Odoo 14 (`https://nightly.odoo.com/14.0/nightly/exe/` on Windows) if not already installed, then verify `PIL` imports cleanly in Odoo's bundled Python:
 
 ```powershell
 $py = "C:\Program Files\Odoo 14.0.20231205\python\python.exe"
@@ -125,10 +129,7 @@ Stop any default Odoo Windows service so port `8069` is free:
 Stop-Service *odoo* -ErrorAction SilentlyContinue
 ```
 
-Copy the template config and verify `addons_path` points to **both** Odoo's core `addons` directory and `D:\ClaimPhotoVault_PFE\custom_addons`:
-```powershell
-Copy-Item D:\ClaimPhotoVault_PFE\odoo.conf.example D:\ClaimPhotoVault_PFE\odoo.conf
-```
+Copy `odoo.conf.example` to `odoo.conf` and replace `<ODOO_CORE_ADDONS>` and `<REPO_ROOT>` with your actual paths (`addons_path` must include **both** Odoo's core `addons` directory and `<REPO_ROOT>/custom_addons`).
 
 ### 5. Initialize Database `claim_dev` & Install `claim_photo_vault`
 
@@ -136,24 +137,25 @@ Copy-Item D:\ClaimPhotoVault_PFE\odoo.conf.example D:\ClaimPhotoVault_PFE\odoo.c
 $py = "C:\Program Files\Odoo 14.0.20231205\python\python.exe"
 $odooBin = "C:\Program Files\Odoo 14.0.20231205\server\odoo-bin"
 
-& $py $odooBin -c "D:\ClaimPhotoVault_PFE\odoo.conf" -d claim_dev -i claim_photo_vault --without-demo=all --stop-after-init
+& $py $odooBin -c "$REPO_ROOT\odoo.conf" -d claim_dev -i claim_photo_vault --without-demo=all --stop-after-init
 ```
 
-This creates the `claim_dev` database, builds the ORM tables, loads security groups/categories/sequences, and runs `sql/init_db.sql` via `post_init_hook`.
+This creates `claim_dev`, builds the ORM tables, loads security groups/categories/sequences, and runs `sql/init_db.sql` via `post_init_hook`.
 
-### 6. (Optional) Seed Demo Data & Sample Inspection Images
+### 6. (Optional) Seed Demo Data & Realistic Inspection Photos
 
-Populate 5 Algerian clients (`+213`), 6 vehicles, and 4 claims with real Pillow-generated JPEG inspection photos and thumbnails in `D:\ClaimVault_Storage`:
+Populate 5 Algerian clients (`+213`), 6 vehicles, and 4 claims with 13 realistic JPEG inspection photos and `256x256` thumbnails in your storage folder:
 
 ```powershell
-Get-Content "D:\ClaimPhotoVault_PFE\custom_addons\claim_photo_vault\scripts\seed_demo.py" -Raw | `
-  & $py $odooBin shell -c "D:\ClaimPhotoVault_PFE\odoo.conf" -d claim_dev --no-http
+$env:ODOO_RC = "$REPO_ROOT\odoo.conf"
+Get-Content "$REPO_ROOT\custom_addons\claim_photo_vault\scripts\seed_demo.py" -Raw | `
+  & $py $odooBin shell -c "$REPO_ROOT\odoo.conf" -d claim_dev --no-http
 ```
 
 ### 7. Start the Odoo 14 Server
 
 ```powershell
-& $py $odooBin -c "D:\ClaimPhotoVault_PFE\odoo.conf"
+& $py $odooBin -c "$REPO_ROOT\odoo.conf"
 ```
 
 Open **http://localhost:8069** in your browser:
@@ -181,7 +183,7 @@ To reproduce the 100,000-photo trigram benchmark (injects 50k partners, 50k vehi
 ```powershell
 $env:PGPASSWORD = "odoo"
 & "C:\Program Files\PostgreSQL\14\bin\psql.exe" -U odoo -h localhost -p 5432 -d claim_dev -v ON_ERROR_STOP=1 `
-  -f "D:\ClaimPhotoVault_PFE\custom_addons\claim_photo_vault\scripts\benchmark_100k.sql"
+  -f ".\custom_addons\claim_photo_vault\scripts\benchmark_100k.sql"
 ```
 
 Reference output on PostgreSQL 14.25 (saved in [`BENCHMARK_RESULTS.txt`](BENCHMARK_RESULTS.txt)):

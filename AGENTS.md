@@ -1,24 +1,28 @@
 # AI Agent Instructions — Claim Photo Vault (`claim_photo_vault`)
 
-If the user asks you to **install, configure, seed, verify, or run** this repository on their machine, read **`INSTALL_WITH_AI.md`** in full and execute its phases sequentially.
+## Trigger Behavior
+When the user says **"install this project"**, **"set up this project"**, **"run this project"**, or anything similar:
+- **Immediately read `INSTALL_WITH_AI.md` in full and execute Phases 1–4 sequentially** using the **current cloned repository directory** (`<REPO_ROOT>`) on **whatever drive or OS** the user cloned it into (`C:\`, `D:\`, `E:\`, Linux, macOS).
+- **Do NOT require `D:\` drive.** Every file, session folder, photo storage folder, and `odoo.conf` should live inside `<REPO_ROOT>` (or standard OS install paths for PostgreSQL / Odoo 14).
+- **Do NOT ask the user for configuration choices** when sensible defaults exist (`db_name=claim_dev`, `db_user=odoo`, `db_password=odoo`, `http_port=8069`, `admin_passwd=admin`, `storage_root=<REPO_ROOT>/storage`). Only pause to ask the user if an OS-level permission block (such as Windows UAC / non-Administrator shell) prevents installing PostgreSQL or Odoo 14.
 
-## Critical Rules for Any AI Agent
+## Critical Technical Guardrails (Must Follow)
 
-1. **Do NOT modify `custom_addons/claim_photo_vault/` source code unless fixing a verified environment issue** — the module is already complete and tested on Odoo 14.0 + PostgreSQL 14.
-2. **Strict Odoo 14 XML syntax:** Never change `attrs="{'invisible': [...]}"` or `states="..."` to Odoo 16/17+ syntax.
-3. **PostgreSQL `odoo` role requires `SUPERUSER` + `CREATEDB`:** `hooks.py` executes `sql/init_db.sql` (`CREATE EXTENSION IF NOT EXISTS pg_trgm;`) during module install.
-4. **Always use Odoo's bundled Python for `Pillow` and `odoo-bin`:** On Windows, installing `Pillow` into system Python will NOT make it available to Odoo's bundled `python.exe`.
-5. **Windows Privilege Check:** Installing PostgreSQL or Odoo 14, or starting Windows services (`Start-Service`), requires an **Administrator** shell. Check elevation before launching silent installers so you do not hang on a hidden UAC prompt.
-6. **Windows `ODOO_RC` Environment Variable:** Before running `odoo-bin shell` on Windows, set `ODOO_RC=<REPO_ROOT>\odoo.conf` so `odoo.cli.command.main()` reads your configured `data_dir` instead of a locked `AppData\Local\OpenERP S.A\Odoo` directory.
-7. **Storage Path Portability (`claim_vault.storage_root`):** `data/default_data.xml` defaults `claim_vault.storage_root` to `D:\ClaimVault_Storage`. If the target machine is Linux/macOS or has no `D:\` drive, create `<REPO_ROOT>/storage` and update `ir.config_parameter` (`claim_vault.storage_root`) immediately after installing the module.
-8. **Stop Default Odoo Windows Service:** If Odoo 14's Windows installer registers `odoo-server-14.0` on port `8069`, stop it (`Stop-Service *odoo*`) before starting Odoo with `<REPO_ROOT>/odoo.conf`.
-9. **Never stop at errors:** Every phase checkpoint must exit with code `0` (or verified HTTP `200`/`303`) before moving to the next step.
+1. **Do NOT modify `custom_addons/claim_photo_vault/` source code** unless fixing a verified environment issue — the module is complete and verified on Odoo 14.0 + PostgreSQL 14.
+2. **Strict Odoo 14 XML syntax:** Never convert `attrs="{'invisible': [...]}"` or `states="..."` to Odoo 16/17+ syntax.
+3. **PostgreSQL `odoo` role MUST be `SUPERUSER` + `CREATEDB`:** `hooks.py` runs `sql/init_db.sql` (`CREATE EXTENSION IF NOT EXISTS pg_trgm;`) during module install.
+4. **Use Odoo's bundled Python for `Pillow` and `odoo-bin`:** On Windows, installing `Pillow` into system Python does NOT make it available to Odoo's bundled `python.exe`.
+5. **Windows Privilege Check:** Check `IsAdmin` before running `winget` or silent `.exe` installers on Windows. If `IsAdmin` is `False` and PostgreSQL or Odoo 14 is missing, tell the user to run the exact installer commands in an Administrator PowerShell (or restart the AI tool as Administrator) rather than hanging on a hidden UAC prompt.
+6. **Windows `ODOO_RC` Variable:** Before running `odoo-bin shell` on Windows, always set `ODOO_RC=<REPO_ROOT>\odoo.conf` so `odoo.cli.command.main()` uses `<REPO_ROOT>\sessions` instead of `AppData\Local\OpenERP S.A\Odoo`.
+7. **Stop Default Windows Odoo Service:** If the Odoo 14 Windows installer registered `odoo-server-14.0`, stop it (`Stop-Service *odoo* -ErrorAction SilentlyContinue`) so port `8069` is free for `<REPO_ROOT>\odoo.conf`.
+8. **Strict Checkpoint Rule:** Verify every command exits `0` (and HTTP `200`/`303` responds on `http://localhost:8069`) before reporting success.
 
-## Key Files
+## Repository Map
 
-- `INSTALL_WITH_AI.md` — Step-by-step automated installation & verification playbook for AI agents
+- `INSTALL_WITH_AI.md` — Complete 4-phase autonomous installation & verification procedure
 - `README.md` — Human-readable setup, usage guide, and benchmark summary
 - `PRD.md` — Technical specification (3NF schema, triggers, security, controllers)
-- `odoo.conf.example` — Template configuration file (copy to `odoo.conf`, never commit `odoo.conf`)
-- `custom_addons/claim_photo_vault/scripts/seed_demo.py` — Seeds 5 clients, 6 vehicles, 4 claims, and 13 realistic photos from `data/demo_images/`
+- `odoo.conf.example` — Config template (copy/generate `odoo.conf`; `odoo.conf` is gitignored)
+- `custom_addons/claim_photo_vault/` — The Odoo 14 module (`hooks.py` auto-creates `<REPO_ROOT>/storage` if `D:\ClaimVault_Storage` does not exist)
+- `custom_addons/claim_photo_vault/scripts/seed_demo.py` — Seeds 5 clients, 6 vehicles, 4 claims, and 13 realistic car photos from `data/demo_images/`
 - `custom_addons/claim_photo_vault/scripts/benchmark_100k.sql` — 100k-row `pg_trgm` GIN benchmark + automatic cleanup

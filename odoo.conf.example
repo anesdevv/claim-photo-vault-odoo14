@@ -1,14 +1,13 @@
 [options]
-; Update the first path below to match your Odoo 14 installation's core addons directory
-addons_path = C:\Program Files\Odoo 14.0.20231205\server\odoo\addons,D:\ClaimPhotoVault_PFE\custom_addons
+; Replace <ODOO_CORE_ADDONS> and <REPO_ROOT> with your actual paths (any drive or OS works)
+addons_path = <ODOO_CORE_ADDONS>,<REPO_ROOT>/custom_addons
 admin_passwd = admin
-bin_path = C:\Program Files\Odoo 14.0.20231205\thirdparty
-data_dir = D:\Odoo14\sessions
+data_dir = <REPO_ROOT>/sessions
 db_host = localhost
 db_port = 5432
 db_user = odoo
 db_password = odoo
 http_port = 8069
 longpolling_port = 8072
-logfile = D:\ClaimPhotoVault_PFE\odoo.log
+logfile = <REPO_ROOT>/odoo.log
 log_level = info
